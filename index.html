@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kavach — Check scam messages</title>
+  <meta name="description" content="Paste a suspicious SMS or WhatsApp message and Kavach tells you in Hindi or English if it looks like a scam — and what to do. Works offline, nothing leaves your phone.">
+  <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E1626" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Kavach">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Apply saved theme before paint, so there is no flash.
+    (function () {
+      try {
+        var t = JSON.parse(localStorage.getItem('kavach.theme'));
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        var l = JSON.parse(localStorage.getItem('kavach.lang'));
+        if (l === 'hi') document.documentElement.lang = 'hi';
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 4 9 13v17c0 15 10 26 23 30 13-4 23-15 23-30V13L32 4Z" fill="var(--saffron)"/>
+        <path d="m22 32 7 7 14-15" fill="none" stroke="var(--ink-on-saffron)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <div class="brand-name">Kavach <span class="brand-hi" lang="hi">कवच</span></div>
+        <div class="brand-tag" data-i18n="tagline">Your shield against scam messages</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="seg" role="group" aria-label="Language / भाषा">
+        <button type="button" class="seg-btn" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="seg-btn" data-lang="hi" aria-pressed="false" lang="hi">हिं</button>
+      </div>
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="Theme">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+        <svg class="i-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor" stroke="none"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#check" class="tab" data-view="check">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.8v5.9c0 5 3.4 8.8 8 10.3 4.6-1.5 8-5.3 8-10.3V5.8l-8-3.3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+      <span data-i18n="tabCheck">Check</span>
+    </a>
+    <a href="#learn" class="tab" data-view="learn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/></svg>
+      <span data-i18n="tabLearn">Learn</span>
+    </a>
+    <a href="#quiz" class="tab" data-view="quiz">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
+      <span data-i18n="tabQuiz">Practice</span>
+    </a>
+    <a href="#help" class="tab" data-view="help">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
+      <span class="t-long" data-i18n="tabHelp">Got scammed?</span><span class="t-short" data-i18n="tabHelpShort">Help</span>
+    </a>
+  </nav>
+
+  <noscript><p class="noscript">Kavach needs JavaScript to check messages. Please turn it on in your browser settings. · कवच को चलाने के लिए JavaScript चालू करें।</p></noscript>
+
+  <main id="main" tabindex="-1">
+
+    <!-- CHECK -->
+    <section class="view" id="view-check" aria-labelledby="h-check">
+      <h1 id="h-check" class="h1" data-i18n="checkTitle">Got a strange message?</h1>
+      <p class="lead" data-i18n="checkLead">Paste it below. Kavach checks it for common scam tricks in a second — right here on your phone. Nothing is sent anywhere.</p>
+
+      <form id="checkForm" class="card form-card" novalidate autocomplete="off">
+        <label for="msg" class="label" data-i18n="msgLabel">The message (SMS, WhatsApp or email)</label>
+        <div class="textarea-wrap">
+          <textarea id="msg" rows="6" data-i18n-ph="msgPh" placeholder="Paste or type the message here…" aria-describedby="msgErr"></textarea>
+          <div class="ta-tools">
+            <button type="button" class="chip-btn" id="pasteBtn" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/></svg>
+              <span data-i18n="paste">Paste</span>
+            </button>
+            <button type="button" class="chip-btn" id="clearBtn" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              <span data-i18n="clear">Clear</span>
+            </button>
+          </div>
+        </div>
+        <p class="field-err" id="msgErr" role="alert" hidden></p>
+
+        <details class="sender" id="senderBox">
+          <summary data-i18n="senderToggle">Add who sent it (optional, improves the check)</summary>
+          <label for="sender" class="label small" data-i18n="senderLabel">Sender number or name</label>
+          <input id="sender" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" data-i18n-ph="senderPh" placeholder="e.g. 98765 43210 or VM-SBIBNK">
+        </details>
+
+        <button type="submit" class="btn primary big" id="checkBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.8v5.9c0 5 3.4 8.8 8 10.3 4.6-1.5 8-5.3 8-10.3V5.8l-8-3.3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+          <span data-i18n="checkBtn">Check message</span>
+        </button>
+
+        <div class="samples">
+          <span class="samples-label" data-i18n="tryExample">Or try an example:</span>
+          <div class="chips" id="sampleChips"></div>
+        </div>
+      </form>
+
+      <div id="result" class="result" aria-live="polite" tabindex="-1"></div>
+
+      <section class="history" id="historyBox" aria-labelledby="h-history" hidden>
+        <div class="row-between">
+          <h2 id="h-history" class="h2" data-i18n="recent">Recent checks</h2>
+          <button type="button" class="link-btn" id="clearHistory" data-i18n="clearAll">Clear all</button>
+        </div>
+        <p class="muted small" data-i18n="savedNote">Saved only on this device.</p>
+        <ul class="history-list" id="historyList"></ul>
+      </section>
+    </section>
+
+    <!-- LEARN -->
+    <section class="view" id="view-learn" aria-labelledby="h-learn" hidden>
+      <h1 id="h-learn" class="h1" data-i18n="learnTitle">10 tricks scammers use in India</h1>
+      <p class="lead" data-i18n="learnLead">Know the trick, and it stops working. Tap a card to see how it works and what to do.</p>
+      <div class="learn-grid" id="learnGrid"></div>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="view" id="view-quiz" aria-labelledby="h-quiz" hidden>
+      <h1 id="h-quiz" class="h1" data-i18n="quizTitle">Scam or real?</h1>
+      <p class="lead" data-i18n="quizLead">Practise on 8 real-looking messages. Great to do together with parents.</p>
+      <div id="quizBox" class="card quiz-card"></div>
+    </section>
+
+    <!-- HELP -->
+    <section class="view" id="view-help" aria-labelledby="h-help" hidden>
+      <h1 id="h-help" class="h1" data-i18n="helpTitle">Lost money or shared details?</h1>
+      <p class="lead" data-i18n="helpLead">Don't feel ashamed — it happens to smart people every day. Act fast: the first hour matters most.</p>
+
+      <a class="call-card" href="tel:1930">
+        <span class="call-num">1930</span>
+        <span class="call-text">
+          <strong data-i18n="callTitle">Call the National Cyber Crime Helpline</strong>
+          <span data-i18n="callSub">Free, 24×7. Tap to call now.</span>
+        </span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
+      </a>
+
+      <ol class="steps" id="helpSteps"></ol>
+
+      <h2 class="h2" data-i18n="rulesTitle">6 golden rules</h2>
+      <ul class="rules" id="goldenRules"></ul>
+
+      <p class="muted small disclaimer" data-i18n="disclaimer">Kavach looks for common warning signs. It can miss new tricks and is not a guarantee. When in doubt, don't click, don't pay — ask someone you trust.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span data-i18n="footer">Made for India · Works offline · Your messages never leave this device</span>
+    <span class="install-hint" id="installHint" hidden><span id="installText"></span> <button type="button" class="chip-btn" id="installBtn" hidden></button></span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="rules.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
